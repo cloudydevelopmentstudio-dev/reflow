@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: reflow
+      POSTGRES_PASSWORD: reflow
+      POSTGRES_DB: reflow
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reflow"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    ports: ["8000:8000"]
+    env_file: .env
+    environment:
+      REFLOW_DATABASE_URL: postgresql+asyncpg://reflow:reflow@db:5432/reflow
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  pgdata:

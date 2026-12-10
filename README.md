@@ -428,7 +428,3 @@ app/
 tests/
   auth.py  orders.py  admin.py  attacks.py  units.py
 ```
-
-## License
-
-MIT, see [LICENSE](LICENSE).
