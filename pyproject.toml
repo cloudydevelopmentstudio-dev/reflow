@@ -32,7 +32,7 @@ asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 testpaths = ["tests"]
 pythonpath = ["."]
-python_files = ["auth.py", "orders.py", "units.py", "admin.py", "attacks.py"]
+python_files = ["auth.py", "orders.py", "units.py", "admin.py", "attacks.py", "fuzzing.py"]
 
 [tool.ruff]
 line-length = 120

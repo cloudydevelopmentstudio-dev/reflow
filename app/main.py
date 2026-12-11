@@ -11,6 +11,7 @@ import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
 from sqlalchemy import func, select, text
@@ -72,6 +73,14 @@ def create_app(run_worker: bool = True) -> FastAPI:
                   docs_url=None if prod else "/docs", redoc_url=None, openapi_url=None if prod else "/openapi.json",
                   description="Order and payment backend with idempotent writes and signed webhooks.")
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=s.allowed_hosts)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request: Request, exc: RequestValidationError):
+        # Never echo the client's input back: it can be unserializable (Infinity crashed the default
+        # handler, found by fuzzing) and reflecting input is how injection payloads get rendered elsewhere.
+        errors = [{"loc": list(e.get("loc", ())), "msg": e.get("msg", ""), "type": e.get("type", "")}
+                  for e in exc.errors()]
+        return JSONResponse({"detail": errors}, status_code=422)
 
     @app.exception_handler(StaleDataError)
     async def concurrent_update(request: Request, exc: StaleDataError):

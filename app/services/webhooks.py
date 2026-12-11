@@ -27,6 +27,8 @@ def verify(payload: bytes, header: str | None, secret: str, tolerance_s: int, no
         raise InvalidSignature("malformed signature header") from e
     if abs((now or int(time.time())) - t) > tolerance_s:
         raise InvalidSignature("timestamp outside tolerance (possible replay)")
+    if not given.isascii():  # compare_digest raises on non-ASCII str; found by fuzzing
+        raise InvalidSignature("signature mismatch")
     expected = hmac.new(secret.encode(), f"{t}.".encode() + payload, hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expected, given):
         raise InvalidSignature("signature mismatch")
