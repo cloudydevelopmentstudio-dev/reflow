@@ -31,8 +31,8 @@ def count(name: str) -> None:
 SECRET = "whsec_test"
 text = st.text(max_size=200)
 scalars = st.none() | st.booleans() | st.integers() | st.floats(allow_nan=True) | st.text(max_size=50)
-json_values = st.recursive(scalars, lambda c: st.lists(c, max_size=5) | st.dictionaries(st.text(max_size=10), c, max_size=5),
-                           max_leaves=20)
+containers = lambda c: st.lists(c, max_size=5) | st.dictionaries(st.text(max_size=10), c, max_size=5)  # noqa: E731
+json_values = st.recursive(scalars, containers, max_leaves=20)
 
 
 @FUZZ
